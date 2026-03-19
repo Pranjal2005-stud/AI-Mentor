@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HHT Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    height:100vh;
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+body.male-bot{background:url('Bot1.jpg') center/cover no-repeat;}
+body.female-bot{background:url('Bot2.jpg') center/cover no-repeat;}
+
+body.speaking{
+    animation:aiGlow 2s infinite alternate, breathe 3s ease-in-out infinite;
+}
+@keyframes aiGlow{
+    0%{box-shadow:inset 0 0 80px rgba(13,110,253,0.2);}
+    100%{box-shadow:inset 0 0 160px rgba(13,110,253,0.5);}
+}
+@keyframes breathe{
+    0%,100%{background-size:100%;}
+    50%{background-size:105%;}
+}
+
+.header{
+    background:rgba(13,110,253,0.9);
+    padding:15px 30px;
+    color:white;
+    font-weight:600;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+}
+
+.logo{
+    position:absolute;
+    left:30px;
+    height:40px;
+}
+
+.timer{
+    position:absolute;
+    right:180px;
+    font-size:1.3rem;
+}
+
+.lang-selector{
+    position:absolute;
+    right:30px;
+    padding:8px 15px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.3);
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    color:white;
+    font-size:0.9rem;
+    cursor:pointer;
+    outline:none;
+}
+
+.lang-selector option{
+    background:#0d6efd;
+    color:white;
+}
+
+.chat-box{
+    position:absolute;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    width:90%;
+    max-width:950px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(35px);
+    -webkit-backdrop-filter:blur(35px);
+    border:1px solid rgba(255,255,255,0.3);
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+
+.response-area{
+    min-height:60px;
+    margin-bottom:15px;
+    color:white;
+    font-size:1rem;
+}
+
+.wave-container{
+    display:none;
+    justify-content:center;
+    gap:6px;
+    margin-bottom:15px;
+}
+
+.wave{
+    width:6px;
+    height:20px;
+    background:white;
+    border-radius:3px;
+    animation:waveAnim 1s infinite ease-in-out;
+}
+.wave:nth-child(2){animation-delay:0.2s;}
+.wave:nth-child(3){animation-delay:0.4s;}
+
+@keyframes waveAnim{
+    0%,100%{height:20px;}
+    50%{height:50px;}
+}
+
+.input-row{
+    display:flex;
+    gap:12px;
+    align-items:center;
+}
+
+input{
+    flex:1;
+    padding:14px 20px;
+    border-radius:50px;
+    border:none;
+    font-size:0.95rem;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 15px rgba(13,110,253,0.6);
+}
+
+button{
+    padding:12px 22px;
+    border:none;
+    border-radius:50px;
+    background:#0d6efd;
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+    transition:all 0.25s ease;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(13,110,253,0.4);
+}
+
+.icon-btn{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#0d6efd;
+    border:none;
+    cursor:pointer;
+    transition:all 0.25s ease;
+    padding:0;
+}
+
+.icon-btn img{
+    width:60%;
+    height:60%;
+    object-fit:contain;
+}
+
+.icon-btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 10px 25px rgba(13,110,253,0.5);
+}
+
+.icon-btn.listening{
+    background:#ff4d4d;
+    animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,77,77,0.6);}
+    70%{box-shadow:0 0 0 18px rgba(255,77,77,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,77,77,0);}
+}
+
+.end-btn{
+    background:#ff4d4d;
+}
+.end-btn:hover{
+    box-shadow:0 8px 20px rgba(255,77,77,0.4);
+}
+
+@media (max-width:768px){
+    .header{
+        padding:12px 15px;
+    }
+    .logo{
+        left:15px;
+        height:30px;
+    }
+    .header div:first-of-type{
+        font-size:0.9rem;
+    }
+    .timer{
+        right:140px;
+        font-size:1rem;
+    }
+    .lang-selector{
+        right:15px;
+        padding:6px 10px;
+        font-size:0.8rem;
+    }
+    .chat-box{
+        bottom:15px;
+        width:95%;
+        padding:15px;
+    }
+    .response-area{
+        font-size:0.85rem;
+        min-height:50px;
+    }
+    .input-row{
+        gap:8px;
+    }
+    input{
+        padding:10px 15px;
+        font-size:0.85rem;
+    }
+    button{
+        padding:10px 16px;
+        font-size:0.85rem;
+    }
+    .icon-btn{
+        width:45px;
+        height:45px;
+    }
+    .icon-btn img{
+        width:50%;
+        height:50%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img src="Logo.png" class="logo">
+    <div>HHT One-to-One Mentor</div>
+    <div class="timer" id="timer">10:00</div>
+    <select class="lang-selector" id="langSelector">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">Hindi (India)</option>
+    </select>
+</div>
+
+<div class="chat-box">
+    <div class="wave-container" id="wave">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <div class="response-area" id="responseArea">
+        Click mic or type your message...
+    </div>
+
+    <div class="input-row">
+        <button id="micBtn" class="icon-btn">
+            <img src="micicon.png" alt="Mic">
+        </button>
+
+        <input id="textInput" placeholder="Type message...">
+
+        <button id="sendBtn">Send</button>
+        <button class="end-btn" onclick="endCall()">End</button>
+    </div>
+</div>
+
+<script>
+const API_URL='http://127.0.0.1:8000/chat';
+let sessionId='user_'+Date.now();
+let recognition;
+let isListening=false;
+let isProcessing=false;
+let isSpeaking=false;
+
+const userType=localStorage.getItem("userType");
+const mentorGender=localStorage.getItem("mentorGender");
+const mode=userType==="corporate"?"corporate":"student";
+
+document.body.classList.add(mentorGender==="male"?"male-bot":"female-bot");
+
+// Initialize language from localStorage or default to en-IN
+let selectedLanguage=localStorage.getItem("language")||"en-IN";
+document.getElementById("langSelector").value=selectedLanguage;
+
+// Language selector change handler
+document.getElementById("langSelector").addEventListener("change",(e)=>{
+    selectedLanguage=e.target.value;
+    localStorage.setItem("language",selectedLanguage);
+    
+    // Update recognition language if available
+    if(recognition){
+        recognition.lang=selectedLanguage;
+    }
+});
+
+// Speech Recognition with dynamic language
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    recognition=new SpeechRecognition();
+    recognition.lang=selectedLanguage;
+    recognition.continuous=false;1
+    recognition.interimResults=false;
+
+    recognition.onresult=(event)=>{
+        const transcript=event.results[0][0].transcript;
+        sendMessage(transcript);
+    };
+
+    recognition.onend=()=>{
+        isListening=false;
+        document.getElementById('micBtn').classList.remove('listening');
+        document.getElementById('wave').style.display="none";
+    };
+
+    recognition.onerror=()=>{
+        isListening=false;
+        document.getElementById('micBtn').classList.remove('listening');
+        document.getElementById('wave').style.display="none";
+    };
+}
+
+// Speak function with safe fallback
+function speak(text){
+    if(isSpeaking)speechSynthesis.cancel();
+
+    const utterance=new SpeechSynthesisUtterance(text);
+    const voices=speechSynthesis.getVoices();
+    const currentLang=localStorage.getItem("language")||"en-IN";
+    const isMale=mentorGender==='male';
+    
+    let preferredVoice=null;
+    let foundGenderMatch=false;
+    
+    // Try to find voice matching selected language
+    if(currentLang==="hi-IN"){
+        // Find Hindi voice with gender preference
+        if(isMale){
+            preferredVoice=voices.find(v=>
+                v.lang==="hi-IN" && 
+                (v.name.toLowerCase().includes('male')&&!v.name.toLowerCase().includes('female'))
+            );
+            if(preferredVoice)foundGenderMatch=true;
+        }else{
+            preferredVoice=voices.find(v=>
+                v.lang==="hi-IN" && 
+                (v.name.toLowerCase().includes('female')||v.name.toLowerCase().includes('swara')||v.name.toLowerCase().includes('kalpana'))
+            );
+            if(preferredVoice)foundGenderMatch=true;
+        }
+        
+        // Fallback to any Hindi voice (will adjust pitch)
+        if(!preferredVoice){
+            preferredVoice=voices.find(v=>v.lang==="hi-IN");
+        }
+    }else{
+        // Find English (India) voice with gender preference
+        if(isMale){
+            preferredVoice=voices.find(v=>
+                v.lang.includes("en-IN") && 
+                (v.name.toLowerCase().includes('male')&&!v.name.toLowerCase().includes('female'))
+            );
+            if(preferredVoice)foundGenderMatch=true;
+            
+            // Fallback to any male voice
+            if(!preferredVoice){
+                preferredVoice=voices.find(v=>
+                    v.name.toLowerCase().includes('male') && !v.name.toLowerCase().includes('female')
+                );
+                if(preferredVoice)foundGenderMatch=true;
+            }
+        }else{
+            preferredVoice=voices.find(v=>
+                v.lang.includes("en-IN") && 
+                (v.name.toLowerCase().includes('female')||v.name.toLowerCase().includes('swara')||v.name.toLowerCase().includes('neerja'))
+            );
+            if(preferredVoice)foundGenderMatch=true;
+            
+            // Fallback to any female voice
+            if(!preferredVoice){
+                preferredVoice=voices.find(v=>
+                    v.name.toLowerCase().includes('female')
+                );
+                if(preferredVoice)foundGenderMatch=true;
+            }
+        }
+    }
+    
+    // Safe fallback: use any available voice
+    if(!preferredVoice && voices.length>0){
+        preferredVoice=voices[0];
+    }
+    
+    // Apply voice if found
+    if(preferredVoice){
+        utterance.voice=preferredVoice;
+    }
+    
+    // Set language
+    utterance.lang=currentLang;
+    
+    // Set pitch based on gender - more aggressive if no gender match found
+    if(isMale){
+        utterance.pitch=foundGenderMatch?0.8:0.6;
+    }else{
+        utterance.pitch=foundGenderMatch?1.05:1.2;
+    }
+    
+    utterance.rate=0.95;
+    utterance.volume=1.0;
+    
+    utterance.onstart=()=>{
+        isSpeaking=true;
+        document.body.classList.add("speaking");
+    };
+    utterance.onend=()=>{
+        isSpeaking=false;
+        document.body.classList.remove("speaking");
+    };
+    utterance.onerror=()=>{
+        isSpeaking=false;
+        document.body.classList.remove("speaking");
+    };
+    
+    speechSynthesis.speak(utterance);
+}
+
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+// Timer
+let timeLeft=600;
+setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60);
+    const s=timeLeft%60;
+    document.getElementById("timer").innerText=`${m}:${s.toString().padStart(2,'0')}`;
+    if(timeLeft<=0)endCall();
+},1000);
+
+// Mic Button
+document.getElementById('micBtn').addEventListener('click',()=>{
+    if(!recognition){
+        alert("Speech recognition not supported");
+        return;
+    }
+
+    if(isListening){
+        recognition.stop();
+    }else{
+        recognition.lang=selectedLanguage;
+        recognition.start();
+        isListening=true;
+        document.getElementById('micBtn').classList.add('listening');
+        document.getElementById('wave').style.display="flex";
+    }
+});
+
+// Send Message
+async function sendMessage(message){
+    if(!message.trim()||isProcessing)return;
+
+    isProcessing=true;
+    const responseArea=document.getElementById('responseArea');
+    const sendBtn=document.getElementById('sendBtn');
+    
+    sendBtn.disabled=true;
+    responseArea.innerHTML="<p style='color:white;font-style:italic;'>Thinking...</p>";
+
+    try{
+        const response=await fetch(API_URL,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                session_id:sessionId,
+                message:message,
+                mode:mode
+            })
+        });
+
+        const data=await response.json();
+
+        responseArea.innerHTML='';
+        const p=document.createElement("p");
+        p.style.opacity="0";
+        p.style.color="white";
+        p.innerText=data.response;
+        responseArea.appendChild(p);
+
+        setTimeout(()=>p.style.opacity="1",50);
+        p.style.transition="opacity 0.5s ease";
+
+        speak(data.response);
+
+    }catch(error){
+        responseArea.innerHTML="<p style='color:#ff6b6b;'>Server error.</p>";
+    }finally{
+        isProcessing=false;
+        sendBtn.disabled=false;
+        document.getElementById('textInput').focus();
+    }
+}
+
+document.getElementById('sendBtn').onclick=()=>{
+    const input=document.getElementById('textInput');
+    if(input.value.trim()){
+        sendMessage(input.value);
+        input.value='';
+    }
+};
+
+document.getElementById('textInput').addEventListener('keypress',(e)=>{
+    if(e.key==='Enter'){
+        document.getElementById('sendBtn').click();
+    }
+});
+
+function endCall(){
+    speechSynthesis.cancel();
+    if(recognition)recognition.stop();
+    localStorage.setItem('callEnded','true');
+    window.location.href="index.html";
+}
+</script>
+
+</body>
+</html>

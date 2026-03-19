@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HHT One-to-One Mentor</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#eef5ff,#ffffff);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.header{
+    width:100%;
+    background:#0d6efd;
+    padding:22px 0;
+    text-align:center;
+    box-shadow:0 6px 25px rgba(13,110,253,0.25);
+    position:relative;
+}
+
+.logo{
+    position:absolute;
+    left:30px;
+    top:50%;
+    transform:translateY(-50%);
+    height:45px;
+}
+
+.header h1{
+    color:white;
+    font-size:2rem;
+}
+
+@media (max-width:768px){
+    .logo{
+        left:15px;
+        height:35px;
+    }
+    .header h1{
+        font-size:1.3rem;
+    }
+    .card{
+        padding:30px 20px;
+    }
+    .option-btn{
+        padding:14px 30px;
+        font-size:0.9rem;
+    }
+}
+
+.card{
+    margin-top:60px;
+    background:white;
+    padding:50px;
+    width:90%;
+    max-width:650px;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(13,110,253,0.15);
+}
+
+.fade-card{
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 0.5s ease;
+    display:none;
+}
+
+.fade-card.active{
+    opacity:1;
+    transform:translateY(0);
+    display:block;
+}
+
+.step{
+    font-size:0.9rem;
+    color:#6c757d;
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.question{
+    font-size:1.5rem;
+    font-weight:700;
+    color:#0d6efd;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.options{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+.option-btn{
+    padding:18px 40px;
+    border-radius:50px;
+    border:2px solid #0d6efd;
+    background:white;
+    color:#0d6efd;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+.option-btn:hover{
+    background:#e7f1ff;
+    transform:translateY(-2px);
+}
+
+.option-btn.selected{
+    background:#0d6efd;
+    color:white;
+    box-shadow:0 8px 25px rgba(13,110,253,0.4);
+}
+
+.primary-btn{
+    margin-top:35px;
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:50px;
+    background:linear-gradient(90deg,#0d6efd,#4dabf7);
+    color:white;
+    font-size:1.1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+.primary-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 30px rgba(13,110,253,0.4);
+}
+
+input[type="datetime-local"]{
+    width:100%;
+    padding:15px;
+    border-radius:12px;
+    border:2px solid #0d6efd;
+    margin-top:15px;
+}
+
+.message{
+    margin-top:20px;
+    text-align:center;
+    font-weight:600;
+    color:#0d6efd;
+    font-size:1.1rem;
+    padding:0 20px;
+    width:100%;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <img src="Logo.png" class="logo">
+    <h1>HHT One-to-One Mentor</h1>
+</div>
+
+<div class="message" id="message"></div>
+
+<div class="card fade-card active" id="profileStep">
+    <div class="step">Step 1 of 2</div>
+    <div class="question">What describes you best?</div>
+
+    <div class="options">
+        <button class="option-btn" data-type="corporate" onclick="selectType('corporate')">Corporate Employee</button>
+        <button class="option-btn" data-type="student" onclick="selectType('student')">Student</button>
+    </div>
+
+    <div class="question" style="margin-top:40px;">Select Mentor Gender</div>
+    <div class="options">
+        <button class="option-btn" data-gender="male" onclick="selectGender('male')">Male</button>
+        <button class="option-btn" data-gender="female" onclick="selectGender('female')">Female</button>
+    </div>
+
+    <button class="primary-btn" id="continueBtn" disabled onclick="showCallOptions()">Continue</button>
+</div>
+
+<div class="card fade-card" id="callStep">
+    <div class="step">Step 2 of 2</div>
+    <div class="question">Choose Call Option</div>
+
+    <div class="options">
+        <button class="option-btn" onclick="startCall()">Start Call Now</button>
+        <button class="option-btn" onclick="showSchedule()">Schedule Call</button>
+    </div>
+</div>
+
+<div class="card fade-card" id="scheduleStep">
+    <div class="question">Schedule Your Call</div>
+    <input type="datetime-local" id="scheduleTime">
+    <button class="primary-btn" onclick="scheduleCall()">Confirm Schedule</button>
+</div>
+
+<script>
+let selectedType=null;
+let selectedGender=null;
+
+if(localStorage.getItem('callEnded')==='true'){
+    document.getElementById('message').innerHTML='🎉 Thank you for connecting with us!<br>We hope the session was valuable. Feel free to schedule another call anytime.';
+    localStorage.removeItem('callEnded');
+    setTimeout(()=>{
+        document.getElementById('message').style.display='none';
+    },5000);
+}
+
+function switchStep(hideId, showId){
+    const hideEl=document.getElementById(hideId);
+    const showEl=document.getElementById(showId);
+
+    hideEl.classList.remove("active");
+
+    setTimeout(()=>{
+        hideEl.style.display="none";
+        showEl.style.display="block";
+        setTimeout(()=>showEl.classList.add("active"),50);
+    },400);
+}
+
+function selectType(type){
+    selectedType=type;
+    document.querySelectorAll('[data-type]').forEach(b=>b.classList.remove('selected'));
+    document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+    checkReady();
+}
+
+function selectGender(gender){
+    selectedGender=gender;
+    document.querySelectorAll('[data-gender]').forEach(b=>b.classList.remove('selected'));
+    document.querySelector(`[data-gender="${gender}"]`).classList.add('selected');
+    checkReady();
+}
+
+function checkReady(){
+    document.getElementById("continueBtn").disabled=!(selectedType && selectedGender);
+}
+
+function showCallOptions(){
+    document.getElementById('message').style.display='none';
+    switchStep("profileStep","callStep");
+}
+
+function startCall(){
+    localStorage.setItem("userType",selectedType);
+    localStorage.setItem("mentorGender",selectedGender);
+    window.location.href="call.html";
+}
+
+function showSchedule(){
+    switchStep("callStep","scheduleStep");
+}
+
+function scheduleCall(){
+    const selectedDate=new Date(document.getElementById("scheduleTime").value);
+    if(!selectedDate || selectedDate < new Date()){
+        alert("Select a valid future time.");
+        return;
+    }
+    document.getElementById("message").innerText="Call Scheduled Successfully!";
+}
+</script>
+
+</body>
+</html>
