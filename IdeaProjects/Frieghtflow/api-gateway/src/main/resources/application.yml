@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: lb://AUTH-SERVICE
+              predicates:
+                - Path=/auth/**
+
+            - id: shipment-service
+              uri: lb://SHIPMENT-SERVICE
+              predicates:
+                - Path=/shipments/**
+              filters:
+                - Jwt
+
+            - id: driver-service
+              uri: lb://DRIVER-SERVICE
+              predicates:
+                - Path=/drivers/**
+              filters:
+                - Jwt
+
+            - id: allocation-service
+              uri: lb://ALLOCATION-SERVICE
+              predicates:
+                - Path=/allocation/**
+              filters:
+                - Jwt
+
+            - id: tracking-service
+              uri: lb://TRACKING-SERVICE
+              predicates:
+                - Path=/tracking/**
+              filters:
+                - Jwt
+
+jwt:
+  secret: freightflowsecretkeyfreightflowsecretkey12345
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
